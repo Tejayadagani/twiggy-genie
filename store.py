@@ -82,20 +82,59 @@ def _bind_qmarks(sql: str, params: tuple | list):
     return text(re.sub(r"\?", repl, sql)), mapping
 
 class _CompatDB:
-    """Thread-safe transactional wrapper preserving .execute/.commit/.rollback compatibility."""
+    """Thread-safe transactional wrapper preserving .execute/.commit/.rollback compatibility.
+    Automatically recovers from dropped/idle serverless PostgreSQL connections (e.g. Neon)
+    and aborted transactions (InFailedSqlTransaction).
+    """
     def __init__(self, eng):
         self._engine = eng
         self._conn = eng.connect()
         self._tx = None
 
+    def _reset_conn(self):
+        try:
+            if self._tx is not None:
+                self._tx.rollback()
+        except Exception:
+            pass
+        self._tx = None
+        try:
+            if self._conn is not None:
+                self._conn.close()
+        except Exception:
+            pass
+        self._conn = self._engine.connect()
+
     def _active(self):
+        if self._conn is None or self._conn.closed or self._conn.invalidated:
+            self._reset_conn()
         if self._tx is None or not self._tx.is_active:
-            self._tx = self._conn.begin()
+            try:
+                self._tx = self._conn.begin()
+            except Exception:
+                self._reset_conn()
+                self._tx = self._conn.begin()
         return self._conn
 
     def execute(self, sql: str, params: tuple | list = ()):
         stmt, mapping = _bind_qmarks(sql, params)
-        return self._active().execute(stmt, mapping)
+        try:
+            return self._active().execute(stmt, mapping)
+        except Exception as e:
+            msg = str(e).lower()
+            recoverable = (
+                "infailedsqltransaction" in msg
+                or "current transaction is aborted" in msg
+                or "ssl connection has been closed" in msg
+                or "connection is closed" in msg
+                or "server closed the connection" in msg
+                or "broken pipe" in msg
+                or "operationalerror" in type(e).__name__.lower()
+            )
+            if not recoverable:
+                raise
+            self._reset_conn()
+            return self._active().execute(stmt, mapping)
 
     def executemany(self, sql: str, seq):
         rows_list = list(seq)
@@ -112,8 +151,11 @@ class _CompatDB:
         self._tx = None
 
     def rollback(self):
-        if self._tx is not None and self._tx.is_active:
-            self._tx.rollback()
+        try:
+            if self._tx is not None and self._tx.is_active:
+                self._tx.rollback()
+        except Exception:
+            self._reset_conn()
         self._tx = None
 
 db = _CompatDB(engine)
