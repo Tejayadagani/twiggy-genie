@@ -378,17 +378,26 @@ async def _is_confirmation_intent(text: str, pending: dict) -> bool:
     clean = text.strip(" .!,").lower()
     if clean in YES_WORDS:
         return True
-    # Fast-path reject obvious questions or negations so we never accidentally place an order
-    if "?" in text or any(w in clean.split() for w in ("no", "nope", "not", "wait", "cancel", "stop", "change", "remove", "dont", "don't")):
+    # Fast-path reject questions, negations, or order modifications (e.g. "make it two and place order")
+    if "?" in text or any(
+        w in clean.split()
+        for w in (
+            "no", "nope", "not", "wait", "cancel", "stop", "change", "remove", "dont", "don't",
+            "make", "add", "more", "less", "extra", "instead", "update", "switch", "another", "also",
+            "two", "three", "four", "five", "2", "3", "4", "5",
+        )
+    ):
         return False
     routes = _routes()
     if not routes:
         return False
     h = _get_http_client()
     prompt = (
-        f"The user has a pending food order preview totaling ₹{pending.get('total')}. "
+        f"The user has a pending food order preview totaling ₹{pending.get('total')} "
+        f"with items: {json.dumps(pending.get('items', []))}. "
         f'Their reply is: "{text}". '
-        "Did the user clearly and unambiguously confirm that they want to place/proceed with this order right now? "
+        "Did the user unambiguously confirm THIS EXACT order as-is with ZERO changes? "
+        "If they ask to modify quantity, add/remove/swap items, ask a question, or hesitate, reply NO. "
         "Reply with ONLY ONE WORD: CONFIRM or NO."
     )
     for rt in routes[:2]:
