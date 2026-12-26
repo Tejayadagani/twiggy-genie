@@ -271,11 +271,11 @@ def put(key: str, v):
             )
     elif kind == "order":
         if one("SELECT 1 AS x FROM orders WHERE id=?", i):
-            db.execute("UPDATE orders SET cancelled=? WHERE id=?", (v["cancelled"], i))
+            db.execute("UPDATE orders SET cancelled=? WHERE id=?", (int(bool(v["cancelled"])), i))
         else:
             db.execute(
                 "INSERT INTO orders(id,user_id,total,eta,created,cancelled) VALUES(?,?,?,?,?,?)",
-                (i, v["uid"], v["total"], v["eta"], v["created"], v["cancelled"]),
+                (i, v["uid"], v["total"], v["eta"], v["created"], int(bool(v["cancelled"]))),
             )
             db.executemany(
                 "INSERT INTO order_items(order_id,dish_id,name,quantity,price) VALUES(?,?,?,?,?)",
