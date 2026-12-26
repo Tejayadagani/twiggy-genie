@@ -374,20 +374,10 @@ def _parse_args(raw):
     return parsed
 
 async def _is_confirmation_intent(text: str, pending: dict) -> bool:
-    """Understand ANY natural-language confirmation (English/Hinglish/Telugu-English) without relying solely on fixed words."""
+    """Understand ANY natural-language confirmation semantically via the LLM (no brittle word lists)."""
     clean = text.strip(" .!,").lower()
-    if clean in YES_WORDS:
+    if clean in {"yes", "y", "confirm", "yes please", "confirm order"}:
         return True
-    # Fast-path reject questions, negations, or order modifications (e.g. "make it two and place order")
-    if "?" in text or any(
-        w in clean.split()
-        for w in (
-            "no", "nope", "not", "wait", "cancel", "stop", "change", "remove", "dont", "don't",
-            "make", "add", "more", "less", "extra", "instead", "update", "switch", "another", "also",
-            "two", "three", "four", "five", "2", "3", "4", "5",
-        )
-    ):
-        return False
     routes = _routes()
     if not routes:
         return False
@@ -397,7 +387,7 @@ async def _is_confirmation_intent(text: str, pending: dict) -> bool:
         f"with items: {json.dumps(pending.get('items', []))}. "
         f'Their reply is: "{text}". '
         "Did the user unambiguously confirm THIS EXACT order as-is with ZERO changes? "
-        "If they ask to modify quantity, add/remove/swap items, ask a question, or hesitate, reply NO. "
+        "Reply NO if they want to change quantity, add/remove/swap items, ask a question, cancel, or hesitate. "
         "Reply with ONLY ONE WORD: CONFIRM or NO."
     )
     for rt in routes[:2]:
