@@ -691,9 +691,13 @@ async def agent(token, uid, text):
                         if "used_model" in patch:
                             used_model = patch["used_model"]
 
-                # Safety guard: LLM never has place_order, so never let it claim an order was placed or invent an ORD- ID.
+                # Safety guard: LLM never has place_order, so never let it falsely claim a NEW order was placed or invent an ORD- ID.
+                # Skip this guard during track_order / cancel_order turns where the LLM may legitimately describe an existing order.
                 r_low = (reply or "").lower()
-                if (
+                called_order_status = bool(
+                    {"track_order", "cancel_order"} & {c_key.split(":", 1)[0] for c_key in locals().get("seen_calls", set())}
+                )
+                if not called_order_status and (
                     "has been placed" in r_low
                     or "order is placed" in r_low
                     or "order placed!" in r_low
