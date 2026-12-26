@@ -272,6 +272,30 @@ docker compose up --build
 
 ---
 
+## ✨ Key Features
+
+- **Natural-Language Ordering Agent:** Understands **English, Telugu, Tenglish, and Hinglish** — chains `search_restaurants → add_to_cart → preview_order` in one turn and checks confirmation intent semantically via the LLM.
+- **Exact 8 MCP Tools over Streamable HTTP:** Connect Claude, ChatGPT, or Gemini to `/mcp` with per-user Bearer authentication.
+- **Strict Safety & Allergy Engine:** Server-side enforcement for diet (`Any` / `Veg` / `Jain` / `Eggetarian`), 7 canonical allergens (unknown = blocked), quick avoid chips (`Paneer`, `Chicken`, `Fish`, `Prawn`, `Butter`), fuzzy typo protection (`panner` → `paneer` → `dairy`), and caring blocked-item notes without exposing `dish_id`.
+- **Multi-Model Fallback Router:** Automatic failover across **Groq (`120B → Qwen → 20B`) + Google Gemini (`3.1-flash-lite`)** with bidirectional `Groq ↔ Gemini` tool-history conversion and smart RPD cooldowns.
+- **Responsive Swiggy-Style Web App:** Desktop Studio layout with live cart stepper & inline filters, horizontal Swiggy list cards on mobile, swipeable cuisine carousel, navbar location dropdown, and simulated Leaflet/OpenStreetMap tracking.
+- **Permanent Cloud PostgreSQL:** Hosted on **Render (Backend + MCP)**, **Vercel (Frontend)**, and **Neon PostgreSQL** with Alembic migrations and automatic connection recovery.
+- **High-Security Checkout:** Single-use, expiring, `cart_version`-bound `confirmation_id`s, double confirmation above **₹2,000**, and cancellation strictly blocked after `ACCEPTED`.
+
+---
+
+## 🚀 Future Scope
+
+- **Real Payment Gateway:** Integrate Razorpay / Stripe test & live checkout with webhook verification.
+- **Live SMS / Email OTP:** Connect Twilio / Resend to replace the local dev OTP preview badge.
+- **Real-Time Delivery Routing:** Replace simulated straight-line Leaflet routes with live GPS updates and WebSocket push notifications.
+- **Personal Preference Memory (Opt-in):** Remember favorite dishes, spice level, and reply style with user view/edit/delete controls.
+- **Group Ordering & Split Bill:** Shared cart links so multiple users can add items and split totals safely under each person's dietary rules.
+- **Voice-First Ordering:** Hands-free speech-to-order and voice playback across English, Telugu, and Hindi.
+- **Nutrition & Calorie Insights:** Per-dish macro estimates and daily budget tracking.
+
+---
+
 ## ✅ Feature Status
 
 | Feature | Status |
