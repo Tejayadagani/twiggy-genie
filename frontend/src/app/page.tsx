@@ -290,9 +290,9 @@ export default function HomePage() {
                 <Link
                   key={r.id}
                   href={`/restaurants/${r.id}`}
-                  className={`group block ${openNow ? "" : "opacity-65 grayscale-[45%]"}`}
+                  className={`group block min-w-0 w-full ${openNow ? "" : "opacity-65 grayscale-[45%]"}`}
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#f0f1f4] shadow-sm ring-1 ring-black/[0.05]">
+                  <div className="relative h-44 w-full overflow-hidden rounded-2xl bg-[#f0f1f4] shadow-sm ring-1 ring-black/[0.05] sm:h-48">
                     <img
                       src={cuisineImage(r.cuisine)}
                       alt={r.name}
