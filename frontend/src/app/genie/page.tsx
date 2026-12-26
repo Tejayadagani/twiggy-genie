@@ -567,11 +567,11 @@ export default function GeniePage() {
   const firstName = profile?.name ? profile.name.split(" ")[0] : "";
 
   return (
-    <div className="mx-auto grid h-[calc(100vh-104px)] max-w-[1180px] grid-cols-1 gap-5 pb-3 lg:grid-cols-[1fr_300px]">
+    <div className="mx-auto grid h-[calc(100dvh-82px)] max-w-[1180px] grid-cols-1 gap-4 pb-1 sm:h-[calc(100dvh-104px)] sm:gap-5 sm:pb-3 lg:grid-cols-[1fr_300px]">
       {/* Main Studio Conversation Card */}
-      <section className="flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-black/[0.07] bg-white shadow-[0_18px_50px_rgba(22,24,29,0.08)]">
+      <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_18px_50px_rgba(22,24,29,0.08)] sm:rounded-[28px]">
         {/* Studio Header */}
-        <header className="flex items-center justify-between gap-3 border-b border-black/[0.06] bg-gradient-to-r from-[#fff8f1] via-white to-white px-5 py-3.5">
+        <header className="flex items-center justify-between gap-2 border-b border-black/[0.06] bg-gradient-to-r from-[#fff8f1] via-white to-white px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative flex-none">
               <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-[#fc8019] to-[#ff5e1a] text-white shadow-md shadow-orange-400/35">
@@ -909,7 +909,7 @@ export default function GeniePage() {
                 if (e.key === "Enter" && e.nativeEvent.isComposing) e.preventDefault();
               }}
               placeholder="Ask Genie to find, add, order, or track food…"
-              className="min-w-0 flex-1 bg-transparent py-2 text-sm font-medium text-[#16181d] placeholder:text-[#8c909c] focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-2 text-[16px] font-medium text-[#16181d] placeholder:text-[#8c909c] focus:outline-none sm:text-sm"
             />
             <button
               type="button"

@@ -89,29 +89,29 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-5">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-          <Link href="/" className="flex flex-none items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#fc8019] text-lg font-extrabold text-white shadow-sm shadow-orange-500/30">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-6">
+          <Link href="/" className="flex flex-none items-center gap-2">
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#fc8019] text-base font-extrabold text-white shadow-sm shadow-orange-500/30 sm:h-9 sm:w-9 sm:text-lg">
               T
             </span>
-            <span className="text-[19px] font-extrabold tracking-tight text-[#16181d]">
+            <span className="hidden text-[17px] font-extrabold tracking-tight text-[#16181d] min-[400px]:inline sm:text-[19px]">
               twiggy<span className="text-[#fc8019]">.</span>
             </span>
           </Link>
 
           {profile && (
-            <div ref={locWrapRef} className="relative min-w-0 border-l border-black/10 pl-3 sm:pl-5">
+            <div ref={locWrapRef} className="relative min-w-0 border-l border-black/10 pl-2 sm:pl-5">
               <button
                 ref={locBtnRef}
                 type="button"
                 aria-expanded={locOpen}
                 aria-controls={panelId}
                 onClick={() => setLocOpen((o) => !o)}
-                className="group flex max-w-full items-center gap-1.5 rounded-xl px-1.5 py-1.5 text-left text-xs transition hover:bg-[#f6f7f9]"
+                className="group flex max-w-full items-center gap-1 rounded-xl px-1 py-1.5 text-left text-xs transition hover:bg-[#f6f7f9] sm:gap-1.5 sm:px-1.5"
               >
                 <MapPin className="h-3.5 w-3.5 flex-none text-[#fc8019]" />
-                <span className="font-bold text-[#16181d] underline decoration-[#fc8019] decoration-2 underline-offset-4">
+                <span className="max-w-[82px] truncate font-bold text-[#16181d] underline decoration-[#fc8019] decoration-2 underline-offset-4 sm:max-w-none">
                   {profile.city}
                 </span>
                 <span className="hidden max-w-[190px] truncate text-[#686b78] sm:inline">
@@ -195,12 +195,12 @@ export function Navbar() {
         </div>
 
         {token ? (
-          <nav aria-label="Primary navigation" className="flex flex-none items-center gap-4 sm:gap-5">
+          <nav aria-label="Primary navigation" className="flex flex-none items-center gap-2.5 sm:gap-5">
             <Link href="/" className={`hidden sm:inline-block ${navLink(pathname === "/" || pathname.startsWith("/restaurants"))}`}>
               Restaurants
             </Link>
-            <Link href="/genie" className={`inline-flex items-center gap-1.5 ${navLink(pathname === "/genie")}`}>
-              <Sparkles className="h-3.5 w-3.5 text-[#fc8019]" /> Genie
+            <Link href="/genie" className={`inline-flex items-center gap-1 ${navLink(pathname === "/genie")}`}>
+              <Sparkles className="h-3.5 w-3.5 text-[#fc8019]" /> <span className="hidden min-[380px]:inline">Genie</span>
             </Link>
             <Link href="/orders" className={`hidden sm:inline-block ${navLink(pathname.startsWith("/orders"))}`}>
               Orders
@@ -218,10 +218,11 @@ export function Navbar() {
             </Link>
             <Link
               href="/cart"
-              className="inline-flex items-center gap-2 rounded-full bg-[#16181d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2a2d36]"
+              aria-label="Cart"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#16181d] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#2a2d36] sm:gap-2 sm:px-4"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              <span>Cart</span>
+              <span className="hidden sm:inline">Cart</span>
               {count > 0 && (
                 <span className="grid h-5 min-w-[20px] place-items-center rounded-full bg-[#fc8019] px-1 text-[10px] font-extrabold text-white">
                   {count}

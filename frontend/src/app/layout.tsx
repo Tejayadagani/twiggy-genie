@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen bg-[#fafafa] text-[#16181d] antialiased">
         <AppProvider>
           <Navbar />
-          <div className="mx-auto max-w-[1280px] px-5 py-6">{children}</div>
+          <div className="mx-auto max-w-[1280px] px-3 py-3 sm:px-5 sm:py-6">{children}</div>
         </AppProvider>
       </body>
     </html>
