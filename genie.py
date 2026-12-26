@@ -460,6 +460,10 @@ async def agent(token, uid, text):
                 ]
                 cart_data = (await call("view_cart", {}))["data"]
                 avoid_items = core.get("avoid:" + uid) or []
+                recent_orders = [
+                    {"order_id": o["order_id"], "status": o["status"], "total": o["total"]}
+                    for o in core.list_orders(uid, limit_n=5)
+                ]
                 ctx_line = (
                     f"\nUser profile: {json.dumps(profile_data)}"
                     f"\nAvoided dishes/ingredients: {json.dumps(avoid_items)}"
@@ -467,6 +471,7 @@ async def agent(token, uid, text):
                     f"\nTime (IST): {datetime.now(ZoneInfo('Asia/Kolkata')):%H:%M}"
                     f"\nCurrent cart: {json.dumps(cart_data)}"
                     f"\nRecent dishes shown to user (use exact id for add_to_cart): {json.dumps(last_dishes[:15])}"
+                    f"\nRecent placed orders (use exact order_id for track_order/cancel_order): {json.dumps(recent_orders)}"
                     f"\nPast orders: {json.dumps(past_orders)}"
                 )
                 class GenieState(TypedDict):
@@ -688,13 +693,18 @@ async def agent(token, uid, text):
                     {"track_order", "cancel_order"} & {c_key.split(":", 1)[0] for c_key in locals().get("seen_calls", set())}
                 )
                 if not called_order_status and (
-                    "has been placed" in r_low
-                    or "order is placed" in r_low
-                    or "order placed!" in r_low
-                    or "is confirmed" in r_low
-                    or "order confirmed" in r_low
-                    or "enjoy your meal" in r_low
-                    or "ord-" in r_low
+                    "ord-" in r_low
+                    or (
+                        bool(pending)
+                        and (
+                            "has been placed" in r_low
+                            or "order is placed" in r_low
+                            or "order placed!" in r_low
+                            or "is confirmed" in r_low
+                            or "order confirmed" in r_low
+                            or "enjoy your meal" in r_low
+                        )
+                    )
                 ):
                     log.warning("Blocked hallucinated order-placed claim from model=%s", used_model)
                     reply = "Your order has not been placed yet — please click **Confirm & Place Order** (or reply **yes**) to place it."
