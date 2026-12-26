@@ -6,6 +6,7 @@
 
 *A simple, safe, full-stack AI food-ordering app built with **Next.js 15**, **FastAPI**, **LangGraph**, and the **Official Python MCP Server**.*
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-F97316?style=for-the-badge&logo=vercel&logoColor=white)](https://twiggy-genie-d3sq0dvcb-tejayadaganis-projects.vercel.app)
 [![GitHub](https://img.shields.io/badge/GitHub-Tejayadagani%2Ftwiggy--genie-101827?style=for-the-badge&logo=github)](https://github.com/Tejayadagani/twiggy-genie)
 [![MCP](https://img.shields.io/badge/MCP-8_Tools-F97316?style=for-the-badge)](https://modelcontextprotocol.io/)
 [![Tests](https://img.shields.io/badge/Tests-54%2F54_Passing-22C55E?style=for-the-badge)](https://github.com/Tejayadagani/twiggy-genie)
@@ -284,7 +285,7 @@ docker compose up --build
 | LangGraph Agent + Groq/Gemini fallback router + SSE tool trace | ✅ Implemented & verified |
 | Next.js 15 Studio UI (Discover, Genie, Cart, Orders, Profile, Map) | ✅ Implemented & verified |
 | PostgreSQL (`psycopg`) + Alembic migrations (`0001`, `0002`) | ✅ Implemented (tested locally on SQLite) |
-| Public hosted live link (incognito-accessible) | ⏳ Local only (`localhost:3000` / `:8000`) |
+| Public hosted live link (incognito-accessible) | ✅ Live on Vercel + Render ([open demo](https://twiggy-genie-d3sq0dvcb-tejayadaganis-projects.vercel.app)) |
 
 ---
 
