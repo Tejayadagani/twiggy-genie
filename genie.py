@@ -649,6 +649,9 @@ async def agent(token, uid, text):
                     "has been placed" in r_low
                     or "order is placed" in r_low
                     or "order placed!" in r_low
+                    or "is confirmed" in r_low
+                    or "order confirmed" in r_low
+                    or "enjoy your meal" in r_low
                     or "ord-" in r_low
                 ):
                     log.warning("Blocked hallucinated order-placed claim from model=%s", used_model)
