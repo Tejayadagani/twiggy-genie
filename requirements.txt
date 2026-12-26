@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+mcp>=1.10,<2
+pytest
+httpx
+python-dotenv
+sqlalchemy>=2.0,<3
+alembic>=1.13
+psycopg[binary]>=3.1
+langgraph>=0.2

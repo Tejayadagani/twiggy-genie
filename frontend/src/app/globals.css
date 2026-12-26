@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background: #fafafa;
+  color: #16181d;
+  -webkit-font-smoothing: antialiased;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.chip-input {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+}
+
+.chip-input:focus-visible + label {
+  outline: 2px solid #fc8019;
+  outline-offset: 2px;
+}
+
+.genie-canvas {
+  background-color: #fbfaf8;
+  background-image:
+    radial-gradient(640px 240px at 12% 0%, rgba(252, 128, 25, 0.09), transparent 70%),
+    radial-gradient(520px 220px at 90% 100%, rgba(27, 166, 114, 0.06), transparent 70%),
+    radial-gradient(rgba(22, 24, 29, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .msg-in {
+    animation: msg-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
