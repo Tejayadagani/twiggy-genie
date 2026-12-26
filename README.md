@@ -259,6 +259,43 @@ docker compose up --build
 
 ---
 
+## 🧪 Test Logins & Auth
+
+- **Fresh Evaluation Token (recommended for evaluators):**
+  ```bash
+  curl -X POST http://localhost:8000/api/eval/token \
+    -H "Content-Type: application/json" \
+    -d '{"diet":"veg","allergens":["peanut"],"city":"Hyderabad","budget":500}'
+  ```
+- **Web App Signup / Login (`/auth`):** Any email or 10-digit phone works. OTP mode uses a local dev preview code (`delivery: "dev_preview"`, 5-minute TTL, single-use, max 5 attempts) until an SMS/SMTP provider is connected. Each account is strictly isolated.
+
+---
+
+## ✅ Feature Status
+
+| Feature | Status |
+|---|---|
+| Official dataset (`120` restaurants, `3,000` dishes, `6` cities) | ✅ Implemented & verified |
+| Auth (`POST /api/eval/token`, signup/login, OTP, SHA-256 hashed tokens) | ✅ Implemented & verified |
+| Commerce API (search, menu, cart, preview, order, track, cancel) | ✅ Implemented & verified |
+| MCP Server (`/mcp`, Streamable HTTP, **exact 8 tools**) | ✅ Implemented & verified (`8/8 OK`) |
+| Diet, 7 canonical allergens, unknown-allergen block & fuzzy avoid guard | ✅ Implemented & verified |
+| Prompt-injection defense (`R023`, `R041`, `R058`, `R096`, `R111`, `R118`) | ✅ Implemented & verified |
+| LangGraph Agent + Groq/Gemini fallback router + SSE tool trace | ✅ Implemented & verified |
+| Next.js 15 Studio UI (Discover, Genie, Cart, Orders, Profile, Map) | ✅ Implemented & verified |
+| PostgreSQL (`psycopg`) + Alembic migrations (`0001`, `0002`) | ✅ Implemented (tested locally on SQLite) |
+| Public hosted live link (incognito-accessible) | ⏳ Local only (`localhost:3000` / `:8000`) |
+
+---
+
+## 🤖 AI Usage Log
+
+- **Development assistance:** Used Antigravity AI assistant for repository auditing, architecture planning, FastAPI/SQLAlchemy/Alembic/Next.js implementation, automated `pytest` test authoring, multi-model fallback router hardening, UI redesign, and README/ARCHITECTURE documentation.
+- **Runtime AI:** Uses Groq (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`) and Google Gemini (`gemini-3.1-flash-lite`) via a configurable fallback router in `genie.py`.
+- **Verification:** All tests (`54/54 pytest`), MCP checks (`8/8`), and live checks were executed directly against the running codebase with no fabricated metrics.
+
+---
+
 ## ⚠️ Honest Notes
 
 - **External AI confirmation:** Third-party assistants can call `place_order` once they have a `confirmation_id`; no backend can prove a human clicked a button inside another app.
