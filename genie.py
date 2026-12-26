@@ -53,6 +53,7 @@ Rules:
 - Pass every newly mentioned allergy, diet, or budget to add_to_cart. Never suggest relaxing diet or allergy restrictions.
 - Never add an alternative without asking first. If a dish is blocked or unavailable, present up to 3 validated alternatives from tool output and ask before adding.
 - After adding what the user ordered, call preview_order, show a clear summary (items, total, ETA), and ask them to confirm (reply yes or click Confirm Order).
+- NEVER claim an order has been placed or invent an order ID (like ORD-12345). Only the system places orders after the user replies "yes" or clicks Confirm & Place Order.
 - Act like a real ordering agent: when the user asks to order/add a specific dish or picks an option (e.g. "1", "order Pav Bhaji from Spice Point 50"), chain search_restaurants (if needed) -> add_to_cart -> preview_order in one turn so the Confirm Order card appears immediately. For status or cancellation questions, call track_order or cancel_order right away.
 - Never repeat the exact same tool call with the same arguments in one turn.
 - NEVER guess or invent a dish_id. Use ONLY an exact "id" from the current turn's tool output or "Recent dishes shown to user" below; if unsure, call search_restaurants or get_menu first.
@@ -641,6 +642,17 @@ async def agent(token, uid, text):
                             used = patch["tokens"]
                         if "used_model" in patch:
                             used_model = patch["used_model"]
+
+                # Safety guard: LLM never has place_order, so never let it claim an order was placed or invent an ORD- ID.
+                r_low = (reply or "").lower()
+                if (
+                    "has been placed" in r_low
+                    or "order is placed" in r_low
+                    or "order placed!" in r_low
+                    or "ord-" in r_low
+                ):
+                    log.warning("Blocked hallucinated order-placed claim from model=%s", used_model)
+                    reply = "Your order has not been placed yet — please click **Confirm & Place Order** (or reply **yes**) to place it."
 
             with core.lock:
                 core.put("chat:" + uid, (history + [{"role": "user", "content": text}, {"role": "assistant", "content": reply}])[-10:])
