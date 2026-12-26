@@ -240,9 +240,10 @@ def _fuzzy_allergen_match(term: str) -> set[str]:
             matched.update(canon)
     return matched
 
-def check(uid, d):
+def check(uid, d, _u=None, _c=None, _avoid=None):
     """Raise Blocked if this dish is unsafe or unavailable for this user."""
-    u, c = get("user:" + uid), cart(uid)
+    u = _u if _u is not None else get("user:" + uid)
+    c = _c if _c is not None else cart(uid)
     r = R.get(d.get("restaurant_id"))
     if not u or not r:
         raise Blocked("not_found", "Restaurant or user not found.")
@@ -260,7 +261,7 @@ def check(uid, d):
             else f"{d['name']} is not allowed with your allergies."
         )
         raise Blocked("allergen", msg)
-    avoid = get("avoid:" + uid) or []
+    avoid = _avoid if _avoid is not None else (get("avoid:" + uid) or [])
     if avoid:
         dish_name = d.get("name") or ""
         for term in avoid:
@@ -312,7 +313,11 @@ def matches(uid, cuisine=None, veg=None, max_price=None, min_rating=0, max_eta=N
         raise Blocked("bad_request", "min_spice must be an integer.")
     if veg is not None and not isinstance(veg, bool):
         raise Blocked("bad_request", "veg must be a boolean.")
-    top = min([x for x in (max_price, limit(uid)) if x is not None], default=10**9)
+    u = get("user:" + uid)
+    c = cart(uid)
+    avoid = get("avoid:" + uid) or []
+    cap_values = [x for x in (u["budget"] if u else None, c["max_total"]) if x]
+    top = min([x for x in (max_price, min(cap_values) if cap_values else None) if x is not None], default=10**9)
     for d in D.values():
         r = R.get(d.get("restaurant_id"))
         if not r:
@@ -354,7 +359,7 @@ def matches(uid, cuisine=None, veg=None, max_price=None, min_rating=0, max_eta=N
                 if not all(w in hay or (len(w) > 4 and w.endswith("s") and w[:-1] in hay) for w in tokens):
                     continue
         try:
-            check(uid, d)
+            check(uid, d, _u=u, _c=c, _avoid=avoid)
         except Blocked:
             continue
         yield _dish_view(d, r)
