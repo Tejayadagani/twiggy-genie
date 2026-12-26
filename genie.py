@@ -805,4 +805,6 @@ def me(request: Request):
 
 @router.get("/")
 def home():
-    return FileResponse(INDEX_HTML)
+    if INDEX_HTML.exists():
+        return FileResponse(INDEX_HTML)
+    return {"ok": True, "service": "Twiggy Genie API", "health": "/api/health", "mcp": "/mcp"}
