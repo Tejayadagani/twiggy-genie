@@ -26,7 +26,11 @@ router = APIRouter()
 MCP_URL = os.getenv("MCP_URL", f"http://127.0.0.1:{os.getenv('PORT', '8000')}/mcp")
 MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 DEFAULT_FALLBACK_MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
-YES_WORDS = {"yes", "y", "confirm", "yes please", "haan", "confirm order"}
+YES_WORDS = {
+    "yes", "y", "confirm", "yes please", "haan", "confirm order",
+    "yes place order", "yes place the order", "place order", "place the order",
+    "confirm and place order", "ok confirm", "ok yes", "go ahead", "sure place it",
+}
 _ROUTE_COOLDOWNS: dict[str, float] = {}
 _HTTP_CLIENT: httpx.AsyncClient | None = None
 
@@ -391,12 +395,14 @@ async def agent(token, uid, text):
                     last_dishes = core.get("last_dishes:" + uid) or []
                 pending = core.get("pending:" + uid)
                 past_orders = core.get("past:" + uid) or []
-                core.put("pending:" + uid, None)
                 core.db.commit()
 
             used = 0
             clean_text = text.strip(" .!").lower()
             if pending and clean_text in YES_WORDS:
+                with core.lock:
+                    core.put("pending:" + uid, None)
+                    core.db.commit()
                 # Only this code path places orders. The LLM cannot.
                 if pending["large"] and not pending.get("again"):
                     with core.lock:
