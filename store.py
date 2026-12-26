@@ -116,10 +116,9 @@ class _CompatDB:
                 self._tx = self._conn.begin()
         return self._conn
 
-    def execute(self, sql: str, params: tuple | list = ()):
-        stmt, mapping = _bind_qmarks(sql, params)
+    def exec_stmt(self, stmt):
         try:
-            return self._active().execute(stmt, mapping)
+            return self._active().execute(stmt)
         except Exception as e:
             msg = str(e).lower()
             recoverable = (
@@ -134,7 +133,11 @@ class _CompatDB:
             if not recoverable:
                 raise
             self._reset_conn()
-            return self._active().execute(stmt, mapping)
+            return self._active().execute(stmt)
+
+    def execute(self, sql: str, params: tuple | list = ()):
+        stmt, mapping = _bind_qmarks(sql, params)
+        return self.exec_stmt(stmt.bindparams(**mapping) if mapping else stmt)
 
     def executemany(self, sql: str, seq):
         rows_list = list(seq)
@@ -171,9 +174,8 @@ def rows(sql: str, *args):
 
 def get(key: str):
     kind, i = key.split(":", 1)
-    conn = db._active()
     if kind == "user":
-        u = conn.execute(select(User.__table__).where(User.id == i)).mappings().one_or_none()
+        u = db.exec_stmt(select(User.__table__).where(User.id == i)).mappings().one_or_none()
         if not u:
             return None
         return {
@@ -184,20 +186,20 @@ def get(key: str):
             "address": u["address"] or "",
         }
     if kind == "token":
-        t = conn.execute(select(Token.__table__).where(Token.hash == i)).mappings().one_or_none()
+        t = db.exec_stmt(select(Token.__table__).where(Token.hash == i)).mappings().one_or_none()
         if not t:
             return None
         if t["expires_at"] is not None and t["expires_at"] <= time.time():
             return None
         return t["user_id"]
     if kind == "email":
-        lg = conn.execute(select(Login.__table__).where(Login.email == i)).mappings().one_or_none()
+        lg = db.exec_stmt(select(Login.__table__).where(Login.email == i)).mappings().one_or_none()
         return [lg["user_id"], lg["salt"], lg["hash"]] if lg else None
     if kind == "cart":
-        c = conn.execute(select(Cart.__table__).where(Cart.user_id == i)).mappings().one_or_none()
+        c = db.exec_stmt(select(Cart.__table__).where(Cart.user_id == i)).mappings().one_or_none()
         if not c:
             return None
-        items_rows = conn.execute(select(CartItem.dish_id, CartItem.quantity).where(CartItem.user_id == i)).all()
+        items_rows = db.exec_stmt(select(CartItem.dish_id, CartItem.quantity).where(CartItem.user_id == i)).all()
         return {
             "diet": c["diet"],
             "max_total": c["max_total"],
@@ -205,7 +207,7 @@ def get(key: str):
             "items": {r[0]: r[1] for r in items_rows},
         }
     if kind == "conf":
-        cf = conn.execute(select(Confirmation.__table__).where(Confirmation.id == i)).mappings().one_or_none()
+        cf = db.exec_stmt(select(Confirmation.__table__).where(Confirmation.id == i)).mappings().one_or_none()
         if not cf:
             return None
         return {
@@ -215,10 +217,10 @@ def get(key: str):
             "cart_version": cf["cart_version"],
         }
     if kind == "order":
-        o = conn.execute(select(Order.__table__).where(Order.id == i)).mappings().one_or_none()
+        o = db.exec_stmt(select(Order.__table__).where(Order.id == i)).mappings().one_or_none()
         if not o:
             return None
-        ois = conn.execute(
+        ois = db.exec_stmt(
             select(OrderItem.dish_id, OrderItem.name, OrderItem.quantity, OrderItem.price).where(OrderItem.order_id == i)
         ).all()
         return {
@@ -229,7 +231,7 @@ def get(key: str):
             "cancelled": o["cancelled"],
             "items": [{"id": r[0], "name": r[1], "quantity": r[2], "price": r[3]} for r in ois],
         }
-    s = conn.execute(select(SessionEntry.__table__).where(SessionEntry.key == key)).mappings().one_or_none()
+    s = db.exec_stmt(select(SessionEntry.__table__).where(SessionEntry.key == key)).mappings().one_or_none()
     return json.loads(s["value"]) if s and s["value"] is not None else None
 
 def put(key: str, v):
