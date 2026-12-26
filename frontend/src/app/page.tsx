@@ -95,9 +95,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section>
+        <section className="min-w-0">
           <h2 className="mb-5 text-xl font-extrabold tracking-tight text-[#16181d]">Explore cuisines</h2>
-          <div className="no-scrollbar flex gap-6 overflow-x-auto pb-2">
+          <div className="no-scrollbar flex w-full max-w-full snap-x snap-mandatory gap-5 overflow-x-auto touch-pan-x pb-2">
             {CUISINE_LIST.map((c) => (
               <Link key={c} href="/auth" className="group flex flex-none flex-col items-center gap-2.5">
                 <div className="h-28 w-28 overflow-hidden rounded-full shadow-md ring-1 ring-black/[0.06] transition duration-300 group-hover:scale-105">
@@ -207,7 +207,7 @@ export default function HomePage() {
       )}
 
       {/* Swiggy-style Circular Cuisine Carousel */}
-      <section>
+      <section className="min-w-0">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-extrabold tracking-tight text-[#16181d]">What’s on your mind?</h2>
           {cuisine && (
@@ -223,7 +223,7 @@ export default function HomePage() {
             </button>
           )}
         </div>
-        <div className="no-scrollbar flex gap-6 overflow-x-auto pb-2">
+        <div className="no-scrollbar flex w-full max-w-full snap-x snap-mandatory gap-4 overflow-x-auto touch-pan-x pb-2 sm:gap-6">
           {displayCuisines.map((c) => {
             const active = cuisine === c;
             return (
