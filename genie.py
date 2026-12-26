@@ -373,6 +373,38 @@ def _parse_args(raw):
         raise ValueError("Tool arguments must be a JSON object")
     return parsed
 
+async def _is_confirmation_intent(text: str, pending: dict) -> bool:
+    """Understand ANY natural-language confirmation (English/Hinglish/Telugu-English) without relying solely on fixed words."""
+    clean = text.strip(" .!,").lower()
+    if clean in YES_WORDS:
+        return True
+    # Fast-path reject obvious questions or negations so we never accidentally place an order
+    if "?" in text or any(w in clean.split() for w in ("no", "nope", "not", "wait", "cancel", "stop", "change", "remove", "dont", "don't")):
+        return False
+    routes = _routes()
+    if not routes:
+        return False
+    h = _get_http_client()
+    prompt = (
+        f"The user has a pending food order preview totaling ₹{pending.get('total')}. "
+        f'Their reply is: "{text}". '
+        "Did the user clearly and unambiguously confirm that they want to place/proceed with this order right now? "
+        "Reply with ONLY ONE WORD: CONFIRM or NO."
+    )
+    for rt in routes[:2]:
+        try:
+            r = await h.post(
+                rt["url"],
+                headers={"Authorization": "Bearer " + rt["api_key"]},
+                json={"model": rt["model"], "messages": [{"role": "user", "content": prompt}], "max_tokens": 5, "temperature": 0},
+            )
+            if r.status_code == 200:
+                ans = (r.json()["choices"][0]["message"].get("content") or "").strip().upper()
+                return ans.startswith("CONFIRM")
+        except Exception:
+            continue
+    return False
+
 async def agent(token, uid, text):
     async with streamablehttp_client(MCP_URL, headers={"Authorization": "Bearer " + token}) as (read, write, _):
         async with ClientSession(read, write) as s:
@@ -399,7 +431,8 @@ async def agent(token, uid, text):
 
             used = 0
             clean_text = text.strip(" .!").lower()
-            if pending and clean_text in YES_WORDS:
+            confirmed_now = bool(pending) and await _is_confirmation_intent(text, pending)
+            if pending and confirmed_now:
                 with core.lock:
                     core.put("pending:" + uid, None)
                     core.db.commit()
