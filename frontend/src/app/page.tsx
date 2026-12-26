@@ -290,34 +290,34 @@ export default function HomePage() {
                 <Link
                   key={r.id}
                   href={`/restaurants/${r.id}`}
-                  className={`group block min-w-0 w-full ${openNow ? "" : "opacity-65 grayscale-[45%]"}`}
+                  className={`group flex min-w-0 w-full items-center gap-3.5 rounded-2xl border border-black/[0.06] bg-white p-2.5 shadow-[0_2px_10px_rgba(22,24,29,0.04)] transition hover:shadow-md sm:block sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:hover:shadow-none ${openNow ? "" : "opacity-65 grayscale-[45%]"}`}
                 >
-                  <div className="relative h-44 w-full overflow-hidden rounded-2xl bg-[#f0f1f4] shadow-sm ring-1 ring-black/[0.05] sm:h-48">
+                  <div className="relative h-28 w-28 flex-none overflow-hidden rounded-xl bg-[#f0f1f4] shadow-sm ring-1 ring-black/[0.05] sm:h-48 sm:w-full sm:rounded-2xl">
                     <img
                       src={cuisineImage(r.cuisine)}
                       alt={r.name}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 to-transparent sm:h-20" />
                     <span
-                      className={`absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide shadow ${
+                      className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide shadow sm:right-3 sm:top-3 sm:px-2.5 sm:text-[10px] ${
                         openNow ? "bg-[#1ba672] text-white" : "bg-[#16181d]/85 text-white"
                       }`}
                     >
                       {openNow ? "Open" : "Closed"}
                     </span>
                     {openNow && startPrice != null && (
-                      <div className="absolute bottom-3 left-3.5 text-[15px] font-extrabold tracking-tight text-white">
-                        ITEMS AT ₹{startPrice}
+                      <div className="absolute bottom-1.5 left-2 text-[11px] font-extrabold tracking-tight text-white sm:bottom-3 sm:left-3.5 sm:text-[15px]">
+                        AT ₹{startPrice}
                       </div>
                     )}
                     {!openNow && (
-                      <div className="absolute bottom-3 left-3.5 text-[13px] font-bold text-white/95">
+                      <div className="absolute bottom-1.5 left-2 text-[10px] font-bold text-white/95 sm:bottom-3 sm:left-3.5 sm:text-[13px]">
                         Opens {r.open_hours}
                       </div>
                     )}
                   </div>
-                  <div className="mt-3 px-0.5">
+                  <div className="min-w-0 flex-1 sm:mt-3 sm:px-0.5">
                     <h3 className="truncate text-[17px] font-bold tracking-tight text-[#16181d] group-hover:text-[#fc8019]">
                       {r.name}
                     </h3>
