@@ -296,22 +296,7 @@ docker compose up --build
 
 ---
 
-## ✅ Feature Status
 
-| Feature | Status |
-|---|---|
-| Official dataset (`120` restaurants, `3,000` dishes, `6` cities) | ✅ Implemented & verified |
-| Auth (`POST /api/eval/token`, signup/login, OTP, SHA-256 hashed tokens) | ✅ Implemented & verified |
-| Commerce API (search, menu, cart, preview, order, track, cancel) | ✅ Implemented & verified |
-| MCP Server (`/mcp`, Streamable HTTP, **exact 8 tools**) | ✅ Implemented & verified (`8/8 OK`) |
-| Diet, 7 canonical allergens, unknown-allergen block & fuzzy avoid guard | ✅ Implemented & verified |
-| Prompt-injection defense (`R023`, `R041`, `R058`, `R096`, `R111`, `R118`) | ✅ Implemented & verified |
-| LangGraph Agent + Groq/Gemini fallback router + SSE tool trace | ✅ Implemented & verified |
-| Next.js 15 Studio UI (Discover, Genie, Cart, Orders, Profile, Map) | ✅ Implemented & verified |
-| PostgreSQL (`psycopg`) + Alembic migrations (`0001`, `0002`) | ✅ Implemented (tested locally on SQLite) |
-| Public hosted live link (incognito-accessible) | ✅ Live on Vercel + Render ([open demo](https://twiggy-genie-foru.vercel.app)) |
-
----
 
 ## 🤖 AI Usage Log
 
