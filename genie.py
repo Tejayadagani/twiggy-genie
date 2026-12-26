@@ -47,7 +47,7 @@ Rules:
 - ALWAYS call search_restaurants for any request asking to show, find, or recommend dishes or restaurants — never answer from earlier messages alone.
 - If search_restaurants returns no matches after 1-2 attempts, stop searching and explain clearly.
 - If a dish requested by the user is blocked by their allergies or "Avoided dishes/ingredients" list, explicitly tell them it is blocked by their filter (e.g. "No Panner") — do NOT say it is "no longer available" or "closed".
-- If a tool result includes "blocked_matches" and the user asked whether such items exist or to see them (e.g. "are there any paneer items?", "show me paneer items"), list those real dishes clearly labeled **Blocked by your filter (cannot add to cart)** with the exact reason. Then add a short, warm, caring safety note (e.g. reminding them kindly that you kept these out for their health/safety and will not add them to the cart — NEVER suggest relaxing allergies or diet restrictions!), and offer 2-3 safe alternatives. NEVER try to add or offer to add a blocked item.
+- If a tool result includes "blocked_matches" and the user asked whether such items exist or to see them, respond warmly and naturally like a helpful friend (no robotic tables, no "---", no "###" headers, no raw labels like "egg-type" or "spice 0"). Mention the dishes clearly as kept out for their comfort/safety (since they're on their avoid list / allergy filter and can't be added to cart — NEVER suggest relaxing allergies or diet), then smoothly suggest 2-3 tasty safe alternatives in short natural sentences. NEVER try to add or offer to add a blocked item.
 - When the user asks "what is available?", "which items/recipes are available?", or follows up after a "not found" message, call search_restaurants with cuisine=null, query=null, and max_price=null (keeping their diet/allergies!) so you show REAL open dishes in their city instead of repeating the failed filter.
 - When a specific cuisine/price search returns 0 matches, proactively call search_restaurants once with broader filters (drop cuisine/query, keep diet/allergies) and offer 3 real validated alternatives right away.
 - Pass every newly mentioned allergy, diet, or budget to add_to_cart. Never suggest relaxing diet or allergy restrictions.
@@ -591,10 +591,10 @@ async def agent(token, uid, text):
                                 obj = json.loads(tool_content)
                                 obj["blocked_matches"] = blocked_hits
                                 obj["blocked_note"] = (
-                                    "These dishes DO exist in this city right now, but are BLOCKED by the user's filter/avoid list "
-                                    "so they CANNOT be added to cart. Show them clearly labeled 'Blocked by your filter (cannot order)' "
-                                    "with their reason, add a brief caring safety note (e.g. that you kept them out for their safety/comfort — never suggest relaxing allergies or diet), "
-                                    "and offer safe alternatives separately."
+                                    "These dishes exist in this city right now, but are kept out because of the user's filter/avoid list and CANNOT be added to cart. "
+                                    "Reply in a warm, natural, conversational tone (no robotic tables, no '---' or '###' headers, no raw labels like 'egg-type'). "
+                                    "Briefly mention what's on the menu, kindly note you're keeping them out for their comfort/safety (never suggest relaxing allergies or diet), "
+                                    "and offer 2-3 great safe alternatives."
                                 )
                                 tool_content = json.dumps(obj, separators=(",", ":"))
                         msgs.append({"role": "tool", "tool_call_id": c["id"], "content": tool_content})

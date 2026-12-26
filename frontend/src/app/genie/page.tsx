@@ -84,13 +84,20 @@ const TOOL_LABELS: Record<string, string> = {
 };
 
 function renderInline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong key={i} className="font-bold text-[#16181d]">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={i} className="italic text-[#323642]">
+          {part.slice(1, -1)}
+        </em>
       );
     }
     if (part.startsWith("`") && part.endsWith("`")) {
@@ -187,6 +194,23 @@ function FormattedReply({ text }: { text: string }) {
 
     if (!line) {
       blocks.push(<div key={`sp-${i}`} className="h-1.5" />);
+      i++;
+      continue;
+    }
+
+    if (/^-{3,}$/.test(line)) {
+      blocks.push(<hr key={`hr-${i}`} className="my-2 border-t border-black/[0.08]" />);
+      i++;
+      continue;
+    }
+
+    const headMatch = line.match(/^#{1,4}\s+(.*)$/);
+    if (headMatch) {
+      blocks.push(
+        <p key={`h-${i}`} className="mt-1 text-[13px] font-extrabold text-[#16181d]">
+          {renderInline(headMatch[1])}
+        </p>,
+      );
       i++;
       continue;
     }
