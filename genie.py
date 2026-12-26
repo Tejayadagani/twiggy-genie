@@ -766,6 +766,8 @@ def profile(body: dict, request: Request):
         if safety_changed:
             core.put("cart:" + uid, None)
             core.put("pending:" + uid, None)
+            core.put("chat:" + uid, None)
+            core.put("last_dishes:" + uid, None)
         if city_changed:
             core.put("chat:" + uid, None)
             core.put("last_dishes:" + uid, None)
